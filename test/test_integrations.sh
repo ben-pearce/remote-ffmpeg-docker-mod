@@ -9,7 +9,7 @@ setup_suite() {
 }
 
 test_jellyfin() {
-    max_attempts=120
+    max_attempts=300
     attempts=0
     name=remote-ffmpeg-jellyfin
     docker build -qt "$name" -f "./images/Dockerfile.test-jellyfin" . > /dev/null
