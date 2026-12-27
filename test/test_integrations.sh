@@ -9,9 +9,9 @@ setup_suite() {
 }
 
 test_jellyfin() {
-    max_attempts=300
-    attempts=0
-    name=remote-ffmpeg-jellyfin
+    local max_attempts=300
+    local attempts=0
+    local name=remote-ffmpeg-jellyfin
     docker build -qt "$name" -f "./images/Dockerfile.test-jellyfin" . > /dev/null
     docker run -d --name "$name" \
         --network=remote-ffmpeg-network \
@@ -29,7 +29,7 @@ test_jellyfin() {
         if (( attempts++ >= max_attempts )); then
             docker stop "$name"
             docker rm -f "$name"
-    
+
             assert false "Timed out waiting for jellyfin boot sequence."
         fi
         sleep 1

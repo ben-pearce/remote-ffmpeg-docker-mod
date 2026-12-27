@@ -28,6 +28,7 @@ setup_suite() {
 }
 
 test_assert_alpine_conv_expected_output() {
+    local sum
     sum=$( ffmpeg_invoke alpine ffmpeg "${FFMPEG_ARGS[@]}" 2>&1 | ffmpeg_md5 )
     assert_equals "$EXPECTED_SUM" "$sum"
 }
@@ -36,12 +37,14 @@ test_assert_alpine_conv_expected_output_multiple() {
     declare -a outputs
     ffmpeg_daemon_spawn alpine 10 outputs ffmpeg "${FFMPEG_ARGS[@]}"
 
+    local o
     for o in "${outputs[@]}"; do
         assert_equals "$EXPECTED_SUM" "$(ffmpeg_md5 <<< "$o")"
     done
 }
 
 test_assert_ubuntu_conv_expected_output() {
+    local sum
     sum=$(ffmpeg_invoke ubuntu ffmpeg "${FFMPEG_ARGS[@]}" 2>&1 | ffmpeg_md5 )
     assert_equals "$EXPECTED_SUM" "$sum"
 }
@@ -50,6 +53,7 @@ test_assert_ubuntu_conv_expected_output_multiple() {
     declare -a outputs
     ffmpeg_daemon_spawn ubuntu 10 outputs ffmpeg "${FFMPEG_ARGS[@]}"
 
+    local o
     for o in "${outputs[@]}"; do
         assert_equals "$EXPECTED_SUM" "$(ffmpeg_md5 <<< "$o")"
     done

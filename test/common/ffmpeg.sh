@@ -6,13 +6,13 @@ COMMON_RUNNER_ARGS=(
 )
 
 ffmpeg_build_image() {
-    variant=$1
+    local variant=$1
     docker build -qt remote-ffmpeg-mod .. > /dev/null
     docker build -qt "remote-ffmpeg-$variant" -f "./images/Dockerfile.test-$variant" . > /dev/null
 }
 
 ffmpeg_create_runner() {
-    variant=$1
+    local variant=$1
     ffmpeg_build_image "$variant"
     docker run --name "remote-ffmpeg-$variant" \
         "${COMMON_RUNNER_ARGS[@]}" \
@@ -21,11 +21,11 @@ ffmpeg_create_runner() {
 }
 
 ffmpeg_create_daemon_runner() {
-    variant=$1
+    local variant=$1
     local max_attempts=${DAEMON_BOOT_TIMEOUT:-300}
     local attempts=0
     ffmpeg_build_image "$variant"
-    name="forkable-remote-ffmpeg-$variant"
+    local name="forkable-remote-ffmpeg-$variant"
     docker run -d --name "$name" \
         "${COMMON_RUNNER_ARGS[@]}" \
         "${RUNNER_ARGS[@]}" \
@@ -42,30 +42,31 @@ ffmpeg_create_daemon_runner() {
 }
 
 ffmpeg_daemon_exec() {
-    variant=$1
+    local variant=$1
     docker exec -t "forkable-remote-ffmpeg-$variant" "${@:2}"
 }
 
 ffmpeg_destroy_daemon_runner() {
-    variant=$1
+    local variant=$1
     ffmpeg_daemon_exec "$variant" bash -c "touch ~/.exit"
     docker stop "forkable-remote-ffmpeg-$variant" > /dev/null
 }
 
 ffmpeg_daemon_invoke() {
-    variant=$1
-    executable=$2
+    local variant=$1
+    local executable=$2
     ffmpeg_daemon_exec "$variant" /usr/bin/remote-ffmpeg/"$executable" "${@:3}"
 }
 
 ffmpeg_daemon_spawn() {
-    variant=$1
-    n=$2
+    local variant=$1
+    local n=$2
     local -n o=$3
-    executable=$4
-    
-    declare -a pids
-    declare -a tmps
+    local executable=$4
+
+    local i tmp
+    local -a pids
+    local -a tmps
 
     ffmpeg_create_daemon_runner "$variant" || return 1
 
@@ -89,8 +90,8 @@ ffmpeg_daemon_spawn() {
 }
 
 ffmpeg_invoke() {
-    variant=$1
-    executable=$2
+    local variant=$1
+    local executable=$2
     ffmpeg_create_runner "$variant" /usr/bin/remote-ffmpeg/"$executable" "${@:3}"
 }
 
