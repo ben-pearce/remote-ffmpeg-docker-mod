@@ -22,6 +22,8 @@ ffmpeg_create_runner() {
 
 ffmpeg_create_daemon_runner() {
     variant=$1
+    local max_attempts=${DAEMON_BOOT_TIMEOUT:-300}
+    local attempts=0
     ffmpeg_build_image "$variant"
     name="forkable-remote-ffmpeg-$variant"
     docker run -d --name "$name" \
@@ -29,6 +31,12 @@ ffmpeg_create_daemon_runner() {
         "${RUNNER_ARGS[@]}" \
         "remote-ffmpeg-$variant" bash -c "while [ ! -f ~/.exit ]; do sleep 1; done" > /dev/null
     until docker logs "$name" 2>&1 | grep -q '\[ls.io-init\] done.'; do
+        if (( attempts++ >= max_attempts )); then
+            echo "Timed out waiting for '$name' boot sequence ([ls.io-init] done. missing from logs)." >&2
+            docker stop "$name" > /dev/null
+            docker rm -f "$name" > /dev/null
+            return 1
+        fi
         sleep 1
     done
 }
@@ -59,7 +67,7 @@ ffmpeg_daemon_spawn() {
     declare -a pids
     declare -a tmps
 
-    ffmpeg_create_daemon_runner "$variant"
+    ffmpeg_create_daemon_runner "$variant" || return 1
 
     for ((i=0; i<n; i++)); do
         tmp=$(mktemp)
