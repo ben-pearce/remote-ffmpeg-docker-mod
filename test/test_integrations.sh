@@ -12,7 +12,7 @@ test_jellyfin() {
     local max_attempts=300
     local attempts=0
     local name=remote-ffmpeg-jellyfin
-    docker build -qt "$name" -f "./images/Dockerfile.test-jellyfin" . > /dev/null
+    docker buildx build -qt "$name" -f "./images/Dockerfile.test-jellyfin" . > /dev/null
     docker run -d --name "$name" \
         --network=remote-ffmpeg-network \
         -e "REMOTE_FFMPEG_USER=ubuntu" \

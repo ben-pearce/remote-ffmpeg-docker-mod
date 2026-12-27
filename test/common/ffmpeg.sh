@@ -7,8 +7,8 @@ COMMON_RUNNER_ARGS=(
 
 ffmpeg_build_image() {
     local variant=$1
-    docker build -qt remote-ffmpeg-mod .. > /dev/null
-    docker build -qt "remote-ffmpeg-$variant" -f "./images/Dockerfile.test-$variant" . > /dev/null
+    docker buildx build -qt remote-ffmpeg-mod .. > /dev/null
+    docker buildx build -qt "remote-ffmpeg-$variant" -f "./images/Dockerfile.test-$variant" . > /dev/null
 }
 
 ffmpeg_create_runner() {

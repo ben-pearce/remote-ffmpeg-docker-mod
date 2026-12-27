@@ -9,7 +9,7 @@ setup_renderer_mock() {
 
     docker network create --driver bridge remote-ffmpeg-network > /dev/null
 
-    docker build -qt sshd -f ./images/Dockerfile.sshd . > /dev/null
+    docker buildx build -qt sshd -f ./images/Dockerfile.sshd . > /dev/null
     docker run --network=remote-ffmpeg-network \
         --rm \
         --cap-add SYS_ADMIN \
@@ -28,7 +28,7 @@ teardown_renderer_mock() {
 }
 
 setup_proxy_mock() {
-    docker build -qt nginx -f ./images/Dockerfile.nginx . > /dev/null
+    docker buildx build -qt nginx -f ./images/Dockerfile.nginx . > /dev/null
     docker run -q --network=remote-ffmpeg-network \
         --name remote-ffmpeg-nginx \
         -v ./www:/usr/share/nginx/html \
